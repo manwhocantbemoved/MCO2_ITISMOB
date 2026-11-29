@@ -49,8 +49,13 @@ public class DBManager {
                 .addOnFailureListener(e -> cb.onResult(false, e.getMessage()));
     }
 
-    public void listenTasks(TasksListener listener) {
-        tasksRef.addValueEventListener(new ValueEventListener() {
+    // this is for stopping a listener when a screen closes (so it doesn't keep running in the background)
+    public void stopListening(ValueEventListener l) {
+        if (l != null) tasksRef.removeEventListener(l);
+    }
+
+    public ValueEventListener listenTasks(TasksListener listener) {
+        return tasksRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 List<TaskItem> list = new ArrayList<>();
