@@ -1,6 +1,7 @@
 package com.example.taskease;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -22,9 +23,18 @@ public class SignUpActivity extends AppCompatActivity {
         Button btnCancel = findViewById(R.id.btn_back_to_settings);
 
         btnSignUp.setOnClickListener(v -> {
+            String name = etName.getText().toString().trim();
+            String email = etEmail.getText().toString().trim();
+
+            SharedPreferences prefs = getSharedPreferences("taskease_user", MODE_PRIVATE);
+            prefs.edit()
+                    .putString("user_name", name)
+                    .putString("user_email", email)
+                    .apply();
+
             Intent intent = new Intent(SignUpActivity.this, MainActivity.class);
-            intent.putExtra("user_name", etName.getText().toString());
-            intent.putExtra("user_email", etEmail.getText().toString());
+            intent.putExtra("user_name", name);
+            intent.putExtra("user_email", email);
             startActivity(intent);
             finish();
         });

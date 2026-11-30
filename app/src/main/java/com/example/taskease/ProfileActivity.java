@@ -2,8 +2,10 @@ package com.example.taskease;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.content.SharedPreferences;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
@@ -37,6 +39,13 @@ public class ProfileActivity extends AppCompatActivity {
         });
 
         ivProfile = findViewById(R.id.ivProfile);
+        TextView tvName = findViewById(R.id.tvProfileName);
+        TextView tvEmail = findViewById(R.id.tvProfileEmail);
+
+        SharedPreferences prefs = getSharedPreferences("taskease_user", MODE_PRIVATE);
+        tvName.setText(prefs.getString("user_name", "User"));
+        tvEmail.setText(prefs.getString("user_email", ""));
+
         Button btnUpload = findViewById(R.id.btnUpload);
         btnUpload.setOnClickListener(v -> imagePicker.launch("image/*"));
 
