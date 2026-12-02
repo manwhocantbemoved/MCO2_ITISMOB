@@ -37,6 +37,7 @@ public class InsightsActivity extends AppCompatActivity {
     // this is for the Firebase listener so we can stop it when the screen closes
     private ValueEventListener tasksListener;
 
+    // this is for the views on the Insights screen
     private View cardEmpty, layoutContent;
     private TextView tvCompletedCount, tvTotalFocus, tvAccuracy;
     private TextView tvEstimatePercent, tvEstimateLabel, tvEstimateMessage;
@@ -48,12 +49,15 @@ public class InsightsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_insights);
+
+        // this is for keeping the screen clear of the status bar and navigation bar
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
 
+        // this is for finding every view on the screen
         cardEmpty = findViewById(R.id.cardEmpty);
         layoutContent = findViewById(R.id.layoutContent);
         tvCompletedCount = findViewById(R.id.tvCompletedCount);
@@ -67,18 +71,19 @@ public class InsightsActivity extends AppCompatActivity {
         layoutDaily = findViewById(R.id.layoutDaily);
         layoutHistory = findViewById(R.id.layoutHistory);
 
+        // this is for the bottom navigation bar
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
         bottomNav.setSelectedItemId(R.id.nav_insights);
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.nav_focus)
+            if (id == R.id.nav_home)
+                startActivity(new Intent(InsightsActivity.this, MainActivity.class));
+            else if (id == R.id.nav_focus)
                 startActivity(new Intent(InsightsActivity.this, FocusActivity.class));
-            else if (id == R.id.nav_profile)
-                startActivity(new Intent(InsightsActivity.this, ProfileActivity.class));
             else if (id == R.id.nav_automate)
                 startActivity(new Intent(InsightsActivity.this, SettingsActivity.class));
-            else if (id == R.id.nav_home)
-                startActivity(new Intent(InsightsActivity.this, MainActivity.class));
+            else if (id == R.id.nav_profile)
+                startActivity(new Intent(InsightsActivity.this, ProfileActivity.class));
             return true;
         });
 
@@ -86,6 +91,7 @@ public class InsightsActivity extends AppCompatActivity {
         tasksListener = DBManager.getInstance().listenTasks(this::showInsights);
     }
 
+    // this is for stopping the Firebase listener when the screen closes
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -101,6 +107,7 @@ public class InsightsActivity extends AppCompatActivity {
                 done.add(t);
         }
 
+        // this is for showing the empty card when nothing is completed yet
         if (done.isEmpty()) {
             cardEmpty.setVisibility(View.VISIBLE);
             layoutContent.setVisibility(View.GONE);
@@ -119,7 +126,7 @@ public class InsightsActivity extends AppCompatActivity {
         showHistory(done);
     }
 
-    // ---------- 1. SUMMARY ROW ----------
+    // this is for the summary row (tasks completed, total focus time, average accuracy)
     private void showSummary(List<TaskItem> done) {
         int totalActual = 0;
         int accuracySum = 0;
@@ -132,7 +139,7 @@ public class InsightsActivity extends AppCompatActivity {
         tvAccuracy.setText((accuracySum / done.size()) + "%");
     }
 
-    // ---------- 2. PRODUCTIVITY LOG (estimated vs actual per category) ----------
+    // this is for the Productivity Log bars (estimated vs actual minutes per category)
     private void showCategoryBars(List<TaskItem> done) {
         layoutCategoryBars.removeAllViews();
 
@@ -153,6 +160,7 @@ public class InsightsActivity extends AppCompatActivity {
         int max = 1;
         for (int[] pair : totals.values()) max = Math.max(max, Math.max(pair[0], pair[1]));
 
+        // this is for adding a label, a light "estimated" bar, and a solid "actual" bar per category
         for (Map.Entry<String, int[]> e : totals.entrySet()) {
             String cat = e.getKey();
             int est = e.getValue()[0];
@@ -172,7 +180,7 @@ public class InsightsActivity extends AppCompatActivity {
         }
     }
 
-    // ---------- 3. ESTIMATION (are we under or over estimating?) ----------
+    // this is for the Estimation card (are tasks taking longer or shorter than planned)
     private void showEstimation(List<TaskItem> done) {
         int totalEst = 0, totalActual = 0;
         for (TaskItem t : done) {
@@ -180,12 +188,13 @@ public class InsightsActivity extends AppCompatActivity {
             totalActual += t.actualMinutes;
         }
 
-        // positive = tasks took longer than planned (underestimated)
+        // this is for the overall difference (positive means tasks took longer than planned)
         int diff = Math.round((totalActual - totalEst) * 100f / totalEst);
         int shown = Math.min(100, Math.abs(diff));
         tvEstimatePercent.setText(Math.abs(diff) + "%");
         progressEstimate.setProgress(shown);
 
+        // this is for the label and its color
         if (diff > 5) {
             tvEstimateLabel.setText("Underestimated");
             tvEstimateLabel.setTextColor(Color.parseColor("#D97706"));
@@ -220,6 +229,7 @@ public class InsightsActivity extends AppCompatActivity {
             }
         }
 
+        // this is for the tip message under the card
         if (worstCat == null || Math.abs(worstDiff) <= 5) {
             tvEstimateMessage.setText("Your estimates match your real focus time. Nice!");
         } else if (worstDiff > 0) {
@@ -231,7 +241,7 @@ public class InsightsActivity extends AppCompatActivity {
         }
     }
 
-    // ---------- 4. DAILY PRODUCTIVITY (last 7 days, vertical bars) ----------
+    // this is for the Daily Productivity chart (minutes focused in the last 7 days)
     private void showDaily(List<TaskItem> done) {
         layoutDaily.removeAllViews();
 
@@ -247,6 +257,7 @@ public class InsightsActivity extends AppCompatActivity {
             labels[i] = dayFormat.format(day.getTime());
         }
 
+        // this is for adding each task's minutes to the day it was completed
         for (TaskItem t : done) {
             if (t.completedAt == 0) continue;
             long daysAgo = (today.getTimeInMillis() - startOfDay(t.completedAt).getTimeInMillis())
@@ -254,6 +265,7 @@ public class InsightsActivity extends AppCompatActivity {
             if (daysAgo >= 0 && daysAgo < 7) minutes[6 - (int) daysAgo] += t.actualMinutes;
         }
 
+        // this is for building one column (value, bar, day name) for each day
         int max = 1;
         for (int m : minutes) max = Math.max(max, m);
 
@@ -287,7 +299,7 @@ public class InsightsActivity extends AppCompatActivity {
         }
     }
 
-    // ---------- 5. COMPLETION HISTORY (newest first) ----------
+    // this is for the Completion History list (newest first)
     private void showHistory(List<TaskItem> done) {
         layoutHistory.removeAllViews();
 
@@ -302,7 +314,7 @@ public class InsightsActivity extends AppCompatActivity {
             layoutHistory.addView(title);
 
             TextView info = makeText(categoryName(t) + "  ·  Est " + formatMinutes(t.duration)
-                    + " / Actual " + formatMinutes(t.actualMinutes) + "  ·  " + acc + "%",
+                            + " / Actual " + formatMinutes(t.actualMinutes) + "  ·  " + acc + "%",
                     12, "#6B7280", false);
             info.setPadding(0, 0, 0, dp(4));
             layoutHistory.addView(info);
@@ -311,19 +323,18 @@ public class InsightsActivity extends AppCompatActivity {
         }
     }
 
-    // ================= HELPERS =================
-
     // this is for how close the estimate was: 100% = exact, lower = further off (either way)
     private int accuracy(int est, int actual) {
         if (est <= 0 || actual <= 0) return 0;
         return Math.round(Math.min(est, actual) * 100f / Math.max(est, actual));
     }
 
+    // this is for using "Other" when a task has no category
     private String categoryName(TaskItem t) {
         return (t.category == null || t.category.isEmpty()) ? "Other" : t.category;
     }
 
-    // this is for giving each category its own color (same idea as the mockup)
+    // this is for giving each category its own color
     private int categoryColor(String category) {
         switch (category) {
             case "Academic": return Color.parseColor("#2E9E6B");
@@ -338,6 +349,7 @@ public class InsightsActivity extends AppCompatActivity {
         return Color.argb(90, Color.red(color), Color.green(color), Color.blue(color));
     }
 
+    // this is for turning minutes into text like 45m or 1h 30m
     private String formatMinutes(int mins) {
         if (mins < 60) return mins + "m";
         int h = mins / 60, m = mins % 60;
@@ -355,6 +367,7 @@ public class InsightsActivity extends AppCompatActivity {
         return new SimpleDateFormat("MMM d", Locale.getDefault()).format(new Date(millis));
     }
 
+    // this is for getting 12:00 AM of the day of a given time
     private Calendar startOfDay(long millis) {
         Calendar c = Calendar.getInstance();
         c.setTimeInMillis(millis);
@@ -384,6 +397,7 @@ public class InsightsActivity extends AppCompatActivity {
         return track;
     }
 
+    // this is for a rounded colored background
     private GradientDrawable rounded(int color) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
@@ -391,6 +405,7 @@ public class InsightsActivity extends AppCompatActivity {
         return d;
     }
 
+    // this is for making a TextView in code
     private TextView makeText(String text, int sp, String color, boolean bold) {
         TextView tv = new TextView(this);
         tv.setText(text);
@@ -400,6 +415,7 @@ public class InsightsActivity extends AppCompatActivity {
         return tv;
     }
 
+    // this is for turning dp into pixels for this screen
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }

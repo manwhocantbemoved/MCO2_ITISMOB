@@ -12,13 +12,15 @@ public class WelcomeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_welcome);
 
+        // this is for the Register button that opens the Sign Up screen
         findViewById(R.id.btnRegister).setOnClickListener(v ->
                 startActivity(new Intent(WelcomeActivity.this, SignUpActivity.class)));
 
+        // this is for the Log In button that opens the Login screen
         findViewById(R.id.btnLogin).setOnClickListener(v ->
                 startActivity(new Intent(WelcomeActivity.this, LoginActivity.class)));
 
-        // Cancel closes the app
+        // this is for the Cancel button that closes the app
         findViewById(R.id.btnCancel).setOnClickListener(v -> finishAffinity());
     }
 }

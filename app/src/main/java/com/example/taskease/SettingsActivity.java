@@ -66,6 +66,12 @@ public class SettingsActivity extends AppCompatActivity {
             @Override public void onStopTrackingTouch(SeekBar bar) { }
         });
 
+        // this is for the Demo mode switch (Settled after 20 seconds on the Dashboard)
+        SwitchCompat switchDemo = findViewById(R.id.switchDemo);
+        switchDemo.setChecked(prefs.getBoolean("demo_mode", false));
+        switchDemo.setOnCheckedChangeListener((btn, checked) ->
+                prefs.edit().putBoolean("demo_mode", checked).apply());
+
         // this is for the Quiet Hours on/off switch
         SwitchCompat switchQuiet = findViewById(R.id.switchQuiet);
         switchQuiet.setChecked(prefs.getBoolean("quiet_enabled", false));
@@ -168,7 +174,7 @@ public class SettingsActivity extends AppCompatActivity {
                                 Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    // copy the set first, because Android doesn't allow editing the saved one directly
+                    // this is for copying the saved set first, since Android doesn't allow editing it directly
                     Set<String> places = new HashSet<>(prefs.getStringSet("blacklist_places", new HashSet<>()));
                     places.add(loc.getLatitude() + "," + loc.getLongitude());
                     prefs.edit().putStringSet("blacklist_places", places).apply();

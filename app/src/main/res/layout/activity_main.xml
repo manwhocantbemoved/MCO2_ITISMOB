@@ -135,18 +135,19 @@
                 android:background="#EEEEEE">
 
                 <TextView
+                    android:id="@+id/tvSprint"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Daily Sprint Cadence: 3/4"
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvFocusedToday"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="75m total focused out of 100m goal" />
+                    android:layout_height="wrap_content" />
 
                 <ProgressBar
                     style="?android:attr/progressBarStyleHorizontal"
+                    android:id="@+id/pbGoal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -160,16 +161,16 @@
                     android:orientation="horizontal">
 
                     <TextView
+                        android:id="@+id/tvStreak"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Daily Streak\n6 Days" />
+                        android:layout_weight="1" />
 
                     <TextView
+                        android:id="@+id/tvAvgFlow"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Avg. Flow\n28 min" />
+                        android:layout_weight="1" />
                 </LinearLayout>
             </LinearLayout>
             <!-- IMMEDIATE TO-DO -->
@@ -181,10 +182,10 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
             <CheckBox
+                android:id="@+id/cbTodo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:text="Draft project brief summary - Due in 25 mins" />
+                android:layout_marginStart="16dp" />
         </LinearLayout>
     </ScrollView>
     <!-- NAVBAR AT THE BOTTOM -->

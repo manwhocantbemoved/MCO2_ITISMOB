@@ -14,8 +14,10 @@ import java.util.List;
 
 public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.VH> {
 
+    // this is for telling the Dashboard which task's Start button was tapped
     public interface OnStartClick { void onStart(TaskItem task); }
 
+    // this is for the tasks shown in the list and the Start button listener
     private List<TaskItem> tasks = new ArrayList<>();
     private final OnStartClick listener;
 
@@ -23,11 +25,13 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.VH> {
         this.listener = listener;
     }
 
+    // this is for replacing the list with new tasks and refreshing the cards
     public void setTasks(List<TaskItem> newTasks) {
         tasks = newTasks;
         notifyDataSetChanged();
     }
 
+    // this is for creating one task card from item_task.xml
     @NonNull
     @Override
     public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -36,6 +40,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.VH> {
         return new VH(v);
     }
 
+    // this is for filling a card with the task's name, info, and Start button
     @Override
     public void onBindViewHolder(@NonNull VH holder, int position) {
         TaskItem t = tasks.get(position);
@@ -45,11 +50,13 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.VH> {
         holder.start.setOnClickListener(v -> listener.onStart(t));
     }
 
+    // this is for telling the list how many cards to show
     @Override
     public int getItemCount() {
         return tasks.size();
     }
 
+    // this is for holding the views inside one task card
     static class VH extends RecyclerView.ViewHolder {
         TextView name, info;
         Button start;
